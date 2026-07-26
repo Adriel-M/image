@@ -1,14 +1,25 @@
-FROM nikolaik/python-nodejs:python3.14-nodejs25
+# syntax=docker/dockerfile:1
 
-RUN apt-get update && apt-get install -y --no-install-recommends \
+FROM alpine:3.24
+
+# No npm: pnpm is the package manager, which also keeps npm's bundled
+# dependencies (and their CVEs) out of the image entirely.
+RUN apk add --no-cache \
+    bash \
+    ca-certificates \
     curl \
+    git \
+    github-cli \
     jq \
+    nodejs \
+    pnpm \
+    python3 \
     ripgrep \
-    && curl -fsSL https://cli.github.com/packages/githubcli-archive-keyring.gpg \
-       | dd of=/usr/share/keyrings/githubcli-archive-keyring.gpg \
-    && echo "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/githubcli-archive-keyring.gpg] https://cli.github.com/packages stable main" \
-       > /etc/apt/sources.list.d/github-cli.list \
-    && apt-get update && apt-get install -y --no-install-recommends gh \
-    && apt-get clean && rm -rf /var/lib/apt/lists/*
+    uv
 
-RUN npm install -g opencode-ai ntn
+ENV PNPM_HOME=/usr/local/share/pnpm
+ENV PATH=$PNPM_HOME/bin:$PATH
+# opencode-ai fetches its platform binary in a postinstall script, which pnpm
+# does not run unless the package is explicitly allowed to build.
+RUN pnpm add -g --allow-build=opencode-ai opencode-ai ntn \
+    && pnpm store prune
