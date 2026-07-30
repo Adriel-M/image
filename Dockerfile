@@ -4,9 +4,11 @@ FROM alpine:3.24
 
 # No npm: pnpm is the package manager, which also keeps npm's bundled
 # dependencies (and their CVEs) out of the image entirely.
+# rust pulls in gcc and musl-dev, which cargo needs to link binaries.
 RUN apk add --no-cache \
     bash \
     ca-certificates \
+    cargo \
     curl \
     git \
     github-cli \
@@ -15,6 +17,9 @@ RUN apk add --no-cache \
     pnpm \
     python3 \
     ripgrep \
+    rust \
+    rust-clippy \
+    rustfmt \
     uv
 
 ENV PNPM_HOME=/usr/local/share/pnpm
